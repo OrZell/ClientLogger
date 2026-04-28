@@ -1,0 +1,20 @@
+{
+  "name": "pinologger",
+  "version": "1.0.0",
+  "description": "Custom client logger library using Pino",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "dev": "tsc --project tsconfig.json --watch",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Or Zellinger",
+  "license": "ISC",
+  "dependencies": {
+    "pino": "^10.3.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5"
+  },
+  "types": "dist/index.d.ts"
+}
