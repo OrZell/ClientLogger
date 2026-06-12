@@ -26,6 +26,19 @@ class Logger {
     private intervalId: NodeJS.Timeout | null = null;
     private shouldConsoleLog: boolean;
     private flowEventService: IFlowEventService | null = null;
+    private neccessaryMethods: string[] = ['getcubename', 'getcubeuniquename', 'getusername']
+    private neccessaryMethodsAndValues: Map<string, string> = new Map<string, string>([
+        ["getcubename", "cubeName"],
+        ["getcubeuniquename", "cubeUniqueName"],
+        ["getusername", "userName"]
+    ]);
+    private methodsInFES: string[] = [];
+    private sign: Boolean = false;
+    private neccessaryMethodsAllowed: Map<string, boolean> = new Map<string, boolean>([
+        ["getcubename", false],
+        ["getcubeuniquename", false],
+        ["getusername", false]
+    ]);
 
     constructor() {
         // Read env vars, fallback to defaults
@@ -60,41 +73,79 @@ class Logger {
         });
 
         // Start polling for flowEventService readiness when it is registered
-        this.startPolling();
+        // this.startPolling();
     }
 
     public setFlowEventService(service: IFlowEventService) {
         this.flowEventService = service;
     }
 
-    private startPolling() {
-        this.intervalId = setInterval(() => {
-            if (!this.flowEventService) {
-                return;
-            }
+    private setMethos() {
+        if (!this.flowEventService || this.sign) {
+            return this.methodsInFES;
+        }
 
-            try {
-                const cubeName = this.flowEventService.getCubeName();
-                const cubeUniqueName = this.flowEventService.getCubeUniqueName();
-                const userName = this.flowEventService.getUsername();
+        const FESMethdos: string[] = Object.keys(this.flowEventService);
+        const FESMethdosAsEnumarate: [number, string][] = FESMethdos.map((key, index) => [index, key]);
+        const onlyGetMethods: [number, string][] = FESMethdosAsEnumarate.filter(element => element[1].startsWith('get'));
+        const onlyGetMethodsToLowercase: [number, string][] = onlyGetMethods.map(element => [element[0], element[1].toLowerCase()]);
+        const indexes_of_methods: number[] = [];
 
-                // Assume ready if all return non-empty strings
-                if (cubeName && cubeUniqueName && userName) {
-                    this.metadata = {
-                        cubeName,
-                        cubeUniqueName,
-                        userName,
-                    };
-                    if (this.intervalId) {
-                        clearInterval(this.intervalId);
-                        this.intervalId = null;
-                    }
+        this.neccessaryMethods.forEach(neccessary_method => {
+            onlyGetMethodsToLowercase.forEach(index_method => {
+                if (index_method[1] === neccessary_method) {
+                    indexes_of_methods.push(index_method[0]);
+                    this.neccessaryMethodsAllowed.set(neccessary_method, true)
                 }
-            } catch (error) {
-                // Not ready yet
-            }
-        }, 1000); // Poll every second
+            })
+        });
+
+        for (let i = 0; i < indexes_of_methods.length; i++) {
+            this.methodsInFES.push(FESMethdos[i]);
+        }
+
     }
+
+    private tryGetValues() {
+        if (!this.flowEventService) {
+            return;
+        }
+
+        try {
+            for (let index = 0; index < this.neccessaryMethods.length; index++) {
+                this.metadata[]
+            }
+        }
+    }
+
+    // private startPolling() {
+    //     this.intervalId = setInterval(() => {
+    //         if (!this.flowEventService) {
+    //             return;
+    //         }
+
+    //         try {
+    //             const cubeName = this.flowEventService.getCubeName();
+    //             const cubeUniqueName = this.flowEventService.getCubeUniqueName();
+    //             const userName = this.flowEventService.getUsername();
+
+    //             // Assume ready if all return non-empty strings
+    //             if (cubeName && cubeUniqueName && userName) {
+    //                 this.metadata = {
+    //                     cubeName,
+    //                     cubeUniqueName,
+    //                     userName,
+    //                 };
+    //                 if (this.intervalId) {
+    //                     clearInterval(this.intervalId);
+    //                     this.intervalId = null;
+    //                 }
+    //             }
+    //         } catch (error) {
+    //             // Not ready yet
+    //         }
+    //     }, 1000); // Poll every second
+    // }
 
     private getFullLog(extra?: Record<string, any>) {
         return {
